@@ -1,46 +1,79 @@
-# Getting Started with Create React App
+# TicketsVenue Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+The frontend application for TicketsVenue is built with React, TypeScript, React Router, Redux Toolkit, and Material UI.
 
-## Available Scripts
+## What it does
 
-In the project directory, you can run:
+- Displays a movie catalog and embedded movie viewer
+- Handles user registration and login
+- Protects routes for authenticated users
+- Provides seat selection and payment pages
+- Verifies user token on app load
 
-### `npm start`
+## Prerequisites
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- Node.js installed
+- npm installed
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## Setup
 
-### `npm test`
+1. Change directory to `frontend`
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Start the development server:
+   ```bash
+   npm start
+   ```
+4. Build production assets:
+   ```bash
+   npm run build
+   ```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Environment variables
 
-### `npm run build`
+Create a `.env` file in `frontend/` to override the backend API URL:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```env
+REACT_APP_API_URL=http://localhost:5000/api
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+If not set, the frontend defaults to `http://localhost:5000/api`.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Routes
 
-### `npm run eject`
+- `/auth` — login and registration page
+- `/` — movie list (requires auth)
+- `/movie/:id` — movie details page (requires auth)
+- `/user-details` — user profile page (requires auth)
+- `/payment` — payment checkout page (requires auth)
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+## Key components
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+- `MovieListWithIframe` — main movie catalog page
+- `MovieDetails` — detailed movie and seat selection view
+- `PaymentPage` — payment flow and confirmation
+- `AuthPage` — login/register forms
+- `ProtectedRoute` — guards authenticated routes
+- `api/client.ts` — Axios client with JWT token interceptor
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+## Authentication flow
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+- JWT token is stored in `localStorage`
+- Axios automatically attaches `Authorization: Bearer <token>` to API requests
+- If a 401 response occurs, the app clears auth data and redirects to `/auth`
+- The app calls `verifyToken` on startup to validate the current user session
 
-## Learn More
+## Scripts
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+- `npm start` — run the app in development mode
+- `npm run build` — build production-ready assets
+- `npm test` — run tests via React Scripts
+- `npm run eject` — eject create-react-app configuration
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Notes
+
+- Start the backend before running the frontend.
+- The app uses Redux Toolkit and React Router v6.
+- API requests are sent to the backend API at `REACT_APP_API_URL`.
