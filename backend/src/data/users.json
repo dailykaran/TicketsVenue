@@ -1,0 +1,18 @@
+[
+  {
+    "id": "1",
+    "email": "demo@example.com",
+    "password": "$2b$10$9ks.iBoGuwYqlIdHxQPnMuLjx0wZBC7r7b34NXqEG9bymtrfI0Qai",
+    "name": "Demo User",
+    "createdAt": "2024-01-01T00:00:00Z",
+    "updatedAt": "2024-01-01T00:00:00Z"
+  },
+  {
+    "id": "1780332886431",
+    "email": "dinakaran83@gmail.com",
+    "password": "$2b$10$oc/hOCAP16qYGLgkm4tvVeEIvIlaP/SC4EoelOGi992EvOitijuPu",
+    "name": "dinakaran r",
+    "createdAt": "2026-06-01T16:54:46.431Z",
+    "updatedAt": "2026-06-01T16:54:46.431Z"
+  }
+]

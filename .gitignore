@@ -1,0 +1,24 @@
+# Node modules
+node_modules/
+
+# Build outputs
+frontend/build/
+backend/dist/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files
+.env
+
+# Editor directories and files
+.vscode/
+.DS_Store
+
+# TypeScript
+*.tsbuildinfo
+
+# Mac files
+*.swp
