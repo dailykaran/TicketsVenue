@@ -1,15 +1,13 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import axios from 'axios';
+import apiClient from '../api/client';
 import { AuthState, LoginCredentials, RegisterCredentials, AuthResponse, User } from '../types/auth';
-
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
 // Async thunks
 export const loginUser = createAsyncThunk(
   'auth/loginUser',
   async (credentials: LoginCredentials, { rejectWithValue }) => {
     try {
-      const response = await axios.post<AuthResponse>(`${API_URL}/auth/login`, credentials);
+      const response = await apiClient.post<AuthResponse>('/auth/login', credentials);
       const { token, user } = response.data;
       localStorage.setItem('token', token);
       localStorage.setItem('user', JSON.stringify(user));
@@ -24,7 +22,7 @@ export const registerUser = createAsyncThunk(
   'auth/registerUser',
   async (credentials: RegisterCredentials, { rejectWithValue }) => {
     try {
-      const response = await axios.post<AuthResponse>(`${API_URL}/auth/register`, credentials);
+      const response = await apiClient.post<AuthResponse>('/auth/register', credentials);
       const { token, user } = response.data;
       localStorage.setItem('token', token);
       localStorage.setItem('user', JSON.stringify(user));
@@ -44,11 +42,7 @@ export const verifyToken = createAsyncThunk(
         return rejectWithValue('No token found');
       }
 
-      const response = await axios.get(`${API_URL}/auth/verify`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await apiClient.get('/auth/verify');
 
       return { token, user: response.data.user };
     } catch (error: any) {

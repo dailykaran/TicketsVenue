@@ -1,14 +1,11 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import axios from 'axios';
+import apiClient from '../api/client';
 import { Movie, MovieState } from '../types/movie';
-
-// 🔒 SECURITY: Use environment variable for API URL
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
 export const fetchMovies = createAsyncThunk<Movie[]>(
   'movies/fetchMovies',
   async () => {
-    const response = await axios.get(`${API_URL}/movies`);
+    const response = await apiClient.get('/movies');
     return response.data;
   }
 );
@@ -16,7 +13,7 @@ export const fetchMovies = createAsyncThunk<Movie[]>(
 export const fetchMovieById = createAsyncThunk<Movie, number>(
   'movies/fetchMovieById',
   async (id) => {
-    const response = await axios.get(`${API_URL}/movies/${id}`);
+    const response = await apiClient.get(`/movies/${id}`);
     return response.data;
   }
 );
@@ -24,7 +21,7 @@ export const fetchMovieById = createAsyncThunk<Movie, number>(
 export const updateMovieSeats = createAsyncThunk<Movie, { movieId: number; bookedSeats: number[]; showtime: string }>(
   'movies/updateMovieSeats',
   async ({ movieId, bookedSeats, showtime }) => {
-    const response = await axios.patch(`${API_URL}/movies/${movieId}/seats`, {
+    const response = await apiClient.patch(`/movies/${movieId}/seats`, {
       seats: bookedSeats,
       showtime
     });
