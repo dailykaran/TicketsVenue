@@ -139,6 +139,23 @@ app.get('/movie-viewer/:id', async (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
+});
+
+server.on('error', (error: NodeJS.ErrnoException) => {
+  if (error.syscall !== 'listen') {
+    throw error;
+  }
+
+  const bind = typeof PORT === 'string'
+    ? `Pipe ${PORT}`
+    : `Port ${PORT}`;
+
+  if (error.code === 'EADDRINUSE') {
+    console.error(`${bind} is already in use. Please stop the process using the port or set a different PORT in your environment.`);
+    process.exit(1);
+  }
+
+  throw error;
 });

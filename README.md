@@ -4,12 +4,12 @@ TicketsVenue is a full-stack movie ticket booking application for browsing movie
 
 ## What is included
 
-- User authentication with registration, login, and token verification
-- Movie listing, movie detail view, and seat selection flows
-- Simulated payment processing via backend routes
-- Protected frontend pages for authenticated users
-- Swagger API documentation for backend endpoints
-- Local JSON-based data persistence for users and movies
+- User registration and login with JWT authentication
+- Movie listing, detail view, and seat selection
+- Secure protected routes for authenticated users
+- Simulated payment processing via backend endpoints
+- Swagger API documentation for backend routes
+- Local JSON persistence for users and movies
 
 ## Tech stack
 
@@ -30,11 +30,15 @@ TicketsVenue is a full-stack movie ticket booking application for browsing movie
    ```bash
    npm install
    ```
-3. Start the backend server:
+3. Start the backend server in development mode:
    ```bash
    npm run dev
    ```
-4. Access Swagger docs at `http://localhost:5000/api/docs`
+4. Alternatively, run the compiled TypeScript entry point:
+   ```bash
+   npm start
+   ```
+5. Access Swagger docs at `http://localhost:5000/api/docs`
 
 ### Frontend
 
@@ -48,6 +52,17 @@ TicketsVenue is a full-stack movie ticket booking application for browsing movie
    npm start
    ```
 4. Open the app at `http://localhost:3000`
+
+### Production build
+
+- Backend build:
+  ```bash
+  npm run build
+  ```
+- Frontend build:
+  ```bash
+  npm run build
+  ```
 
 ## Environment variables
 
@@ -64,7 +79,7 @@ JWT_EXPIRY=24h
 
 ### Frontend
 
-Create a `.env` file in `frontend/` with this value if you want to override the backend API URL:
+Create a `.env` file in `frontend/` only if you want to override the backend API URL:
 
 ```env
 REACT_APP_API_URL=http://localhost:5000/api
@@ -95,5 +110,5 @@ REACT_APP_API_URL=http://localhost:5000/api
 ## Notes
 
 - The frontend stores the JWT token in `localStorage` and includes it in API requests.
-- The backend uses local JSON files in `backend/data/` for users and movies, so data persists between restarts.
-- Run the backend first, then start the frontend.
+- The backend persists users and movies in local JSON files under `backend/data/`.
+- Start the backend first, then launch the frontend.
