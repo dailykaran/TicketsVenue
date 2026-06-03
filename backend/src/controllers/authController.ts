@@ -9,15 +9,26 @@ const USERS_FILE = path.join(__dirname, '../data/users.json');
 
 const getUsers = (): User[] => {
   try {
+    // 🔒 SECURITY: Check if file exists before reading
+    if (!fs.existsSync(USERS_FILE)) {
+      console.warn(`⚠️  Users file not found at ${USERS_FILE}, initializing empty users`);
+      return [];
+    }
     const data = fs.readFileSync(USERS_FILE, 'utf-8');
     return JSON.parse(data);
-  } catch {
+  } catch (error) {
+    console.error('❌ Error reading users file:', error);
     return [];
   }
 };
 
 const saveUsers = (users: User[]): void => {
-  fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
+  try {
+    fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
+  } catch (error) {
+    console.error('❌ Error writing users file:', error);
+    throw error;
+  }
 };
 
 export const login = async (req: Request, res: Response): Promise<void> => {
@@ -63,8 +74,8 @@ export const login = async (req: Request, res: Response): Promise<void> => {
 
     res.status(200).json(response);
   } catch (error) {
-    console.error('Login error:', error);
-    res.status(500).json({ message: 'Server error during login' });
+    console.error('❌ Login error:', error);
+    res.status(500).json({ message: 'Server error during login. Please contact support.' });
   }
 };
 
@@ -133,8 +144,8 @@ export const register = async (req: Request, res: Response): Promise<void> => {
 
     res.status(201).json(response);
   } catch (error) {
-    console.error('Register error:', error);
-    res.status(500).json({ message: 'Server error during registration' });
+    console.error('❌ Register error:', error);
+    res.status(500).json({ message: 'Server error during registration. Please try again later.' });
   }
 };
 

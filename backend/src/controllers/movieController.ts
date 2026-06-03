@@ -6,12 +6,27 @@ import path from 'path';
 const dbPath = path.join(__dirname, '../data/movies.json');
 
 const readMovies = (): { movies: Movie[] } => {
-  const data = fs.readFileSync(dbPath, 'utf-8');
-  return JSON.parse(data);
+  try {
+    // 🔒 SECURITY: Check if file exists before reading
+    if (!fs.existsSync(dbPath)) {
+      console.warn(`⚠️  Movies file not found at ${dbPath}, initializing empty movies`);
+      return { movies: [] };
+    }
+    const data = fs.readFileSync(dbPath, 'utf-8');
+    return JSON.parse(data);
+  } catch (error) {
+    console.error('❌ Error reading movies file:', error);
+    throw new Error('Failed to read movies database');
+  }
 };
 
 const writeMovies = (data: { movies: Movie[] }): void => {
-  fs.writeFileSync(dbPath, JSON.stringify(data, null, 2));
+  try {
+    fs.writeFileSync(dbPath, JSON.stringify(data, null, 2));
+  } catch (error) {
+    console.error('❌ Error writing movies file:', error);
+    throw new Error('Failed to save movies database');
+  }
 };
 
 export const getAllMovies = (req: Request, res: Response) => {
@@ -19,7 +34,8 @@ export const getAllMovies = (req: Request, res: Response) => {
     const data = readMovies();
     res.json(data.movies);
   } catch (error) {
-    res.status(500).json({ message: 'Error fetching movies' });
+    console.error('❌ Error fetching movies:', error);
+    res.status(500).json({ message: 'Error fetching movies. Please try again later.' });
   }
 };
 
@@ -37,7 +53,8 @@ export const getMovie = (req: Request, res: Response) => {
     }
     res.json(movie);
   } catch (error) {
-    res.status(500).json({ message: 'Error fetching movie' });
+    console.error('❌ Error fetching movie:', error);
+    res.status(500).json({ message: 'Error fetching movie. Please try again later.' });
   }
 };
 
@@ -86,7 +103,8 @@ export const createMovie = (req: Request, res: Response) => {
     writeMovies(data);
     res.status(201).json(newMovie);
   } catch (error) {
-    res.status(500).json({ message: 'Error creating movie' });
+    console.error('❌ Error creating movie:', error);
+    res.status(500).json({ message: 'Error creating movie. Please try again later.' });
   }
 };
 
@@ -147,7 +165,8 @@ export const updateMovie = (req: Request, res: Response) => {
     writeMovies(data);
     res.json(updatedMovie);
   } catch (error) {
-    res.status(500).json({ message: 'Error updating movie' });
+    console.error('❌ Error updating movie:', error);
+    res.status(500).json({ message: 'Error updating movie. Please try again later.' });
   }
 };
 
@@ -170,7 +189,8 @@ export const deleteMovie = (req: Request, res: Response) => {
     writeMovies(data);
     res.status(204).send();
   } catch (error) {
-    res.status(500).json({ message: 'Error deleting movie' });
+    console.error('❌ Error deleting movie:', error);
+    res.status(500).json({ message: 'Error deleting movie. Please try again later.' });
   }
 };
 
@@ -244,6 +264,7 @@ export const updateMovieSeats = (req: Request, res: Response) => {
     writeMovies(data);
     res.json(data.movies[movieIndex]);
   } catch (error) {
-    res.status(500).json({ message: 'Error updating movie seats' });
+    console.error('❌ Error updating movie seats:', error);
+    res.status(500).json({ message: 'Error updating movie seats. Please try again later.' });
   }
 };

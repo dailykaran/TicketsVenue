@@ -1,13 +1,13 @@
+import './config';
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import swaggerUi from 'swagger-ui-express';
 import swaggerDocument from './swagger';
 import movieRoutes from './routes/movieRoutes';
 import paymentRoutes from './routes/paymentRoutes';
 import authRoutes from './routes/authRoutes';
-
-dotenv.config();
+import { generalLimiter } from './middleware/rateLimiter';
+import { FRONTEND_URL } from './config';
 
 const app = express();
 
@@ -15,7 +15,7 @@ const app = express();
 const allowedOrigins: string[] = [
   'http://localhost:3000',
   'http://localhost:3001',
-  process.env.FRONTEND_URL || ''
+  FRONTEND_URL
 ].filter((origin): origin is string => !!origin);
 
 app.use(cors({
@@ -26,9 +26,12 @@ app.use(cors({
   optionsSuccessStatus: 200
 }));
 
+// 🔒 SECURITY: Apply global rate limiting
+app.use(generalLimiter);
+
 // 🔒 SECURITY: Limit request payload size
 app.use(express.json({ limit: '10kb' }));
-app.use(express.urlencoded({ limit: '10kb' }));
+app.use(express.urlencoded({ limit: '10kb', extended: false }));
 
 // 🔒 SECURITY: Add security headers
 app.use((req, res, next) => {

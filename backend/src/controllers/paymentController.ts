@@ -74,6 +74,7 @@ export const processPayment = async (req: Request, res: Response) => {
     const isSuccessful = !cardNumber.startsWith('0'); // Simple rule: reject cards starting with 0
 
     if (isSuccessful) {
+      console.info(`✅ Payment processed: ${paymentId} for movie ${movieId}`);
       return res.status(200).json({
         success: true,
         paymentId,
@@ -83,6 +84,7 @@ export const processPayment = async (req: Request, res: Response) => {
         message: 'Payment processed successfully!'
       } as PaymentResponse);
     } else {
+      console.warn(`❌ Payment failed: ${paymentId} - Invalid card`);
       return res.status(400).json({
         success: false,
         paymentId,
@@ -93,10 +95,10 @@ export const processPayment = async (req: Request, res: Response) => {
       });
     }
   } catch (error: any) {
-    console.error('Payment Processing Error:', error);
+    console.error('❌ Payment Processing Error:', error);
     return res.status(500).json({
       success: false,
-      message: error.message || 'Payment processing failed'
+      message: error.message || 'Payment processing failed. Please try again later.'
     });
   }
 };
@@ -116,6 +118,7 @@ export const getPaymentStatus = async (req: Request, res: Response) => {
     }
 
     // For local testing, we'll just return success status
+    console.info(`ℹ️  Payment status check: ${paymentId}`);
     return res.status(200).json({
       success: true,
       paymentId,
@@ -123,10 +126,10 @@ export const getPaymentStatus = async (req: Request, res: Response) => {
       message: 'Payment retrieved successfully'
     });
   } catch (error: any) {
-    console.error('Get Payment Status Error:', error);
+    console.error('❌ Get Payment Status Error:', error);
     return res.status(500).json({
       success: false,
-      message: error.message || 'Failed to retrieve payment status'
+      message: error.message || 'Failed to retrieve payment status. Please try again later.'
     });
   }
 };
@@ -135,6 +138,7 @@ export const getPaymentStatus = async (req: Request, res: Response) => {
  * Simple health check for payment service
  */
 export const healthCheck = async (req: Request, res: Response) => {
+  console.info('ℹ️  Payment service health check');
   return res.status(200).json({
     success: true,
     message: 'Payment service is running on localhost',
