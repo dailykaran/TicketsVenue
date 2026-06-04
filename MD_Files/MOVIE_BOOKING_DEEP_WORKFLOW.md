@@ -847,34 +847,6 @@ Backend: Routes → Controllers → Models → Data Files
 
 I'll create a comprehensive deep workflow document for the movie booking system. Let me first explore your codebase to understand the actual functions and files involved.    
 
-Read [](file:///d%3A/Dinakaran_Files/TicketsVenue/backend/src/routes/authRoutes.ts)
-
-Read [](file:///d%3A/Dinakaran_Files/TicketsVenue/backend/src/routes/movieRoutes.ts)
-
-Read [](file:///d%3A/Dinakaran_Files/TicketsVenue/backend/src/routes/paymentRoutes.ts)
-
-Read [](file:///d%3A/Dinakaran_Files/TicketsVenue/frontend/src/components/AuthPage.tsx)
-
-Read [](file:///d%3A/Dinakaran_Files/TicketsVenue/backend/src/controllers/authController.ts#1-1), lines 1 to 100
-
-Read [](file:///d%3A/Dinakaran_Files/TicketsVenue/backend/src/controllers/movieController.ts#1-1), lines 1 to 80
-
-Read [](file:///d%3A/Dinakaran_Files/TicketsVenue/backend/src/controllers/paymentController.ts#1-1), lines 1 to 80
-
-Read [](file:///d%3A/Dinakaran_Files/TicketsVenue/frontend/src/components/PaymentPage.tsx#1-1), lines 1 to 60
-
-Read [](file:///d%3A/Dinakaran_Files/TicketsVenue/frontend/src/components/MovieList.tsx#1-1), lines 1 to 60
-
-Read [](file:///d%3A/Dinakaran_Files/TicketsVenue/frontend/src/components/SeatGridWrapper.tsx#1-1), lines 1 to 50
-
-Read [](file:///d%3A/Dinakaran_Files/TicketsVenue/frontend/src/store/authSlice.ts#1-1), lines 1 to 50
-
-Read [](file:///d%3A/Dinakaran_Files/TicketsVenue/frontend/src/store/movieSlice.ts#1-1), lines 1 to 60
-
-Now I'll create a comprehensive deep workflow document: 
-
-Created [](file:///d%3A/Dinakaran_Files/TicketsVenue/MD_Files/MOVIE_BOOKING_DEEP_WORKFLOW.md)
-
 Perfect! I've created a comprehensive **Deep Workflow Document** for your movie booking system. Here's what's included:
 
 ## 📄 Document Created: `MOVIE_BOOKING_DEEP_WORKFLOW.md`
