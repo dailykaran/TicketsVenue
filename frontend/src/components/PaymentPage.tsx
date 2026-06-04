@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../store/store';
 import { updateMovieSeats } from '../store/movieSlice';
+import apiClient from '../api/client';
 import {
   Container,
   Paper,
@@ -186,35 +187,22 @@ const PaymentPage: React.FC = () => {
 
       // Feature 1.4: Update progress - Step 2: Processing Payment
       setLoadingStep(2);
-      //await new Promise(resolve => setTimeout(resolve, 800)); 
-      // Call local payment processing endpoint
       const cardDigits = paymentInfo.cardNumber.replace(/\s/g, '');
-      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
-      const paymentResponse = await fetch(`${apiUrl}/payments/process`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          amount: bookingDetails.totalAmount,
-          currency: 'inr',
-          cardNumber: cardDigits,
-          cardHolder: paymentInfo.cardHolder,
-          expiryDate: paymentInfo.expiryDate,
-          cvv: paymentInfo.cvv,
-          movieId: bookingDetails.movieId,
-          seats: bookingDetails.selectedSeats,
-          showtime: bookingDetails.showtime,
-          userEmail: bookingDetails.userDetails.email
-        })
+
+      const paymentResponse = await apiClient.post('/payments/process', {
+        amount: bookingDetails.totalAmount,
+        currency: 'inr',
+        cardNumber: cardDigits,
+        cardHolder: paymentInfo.cardHolder,
+        expiryDate: paymentInfo.expiryDate,
+        cvv: paymentInfo.cvv,
+        movieId: bookingDetails.movieId,
+        seats: bookingDetails.selectedSeats,
+        showtime: bookingDetails.showtime,
+        userEmail: bookingDetails.userDetails.email,
       });
 
-      if (!paymentResponse.ok) {
-        const errorData = await paymentResponse.json();
-        throw new Error(errorData.message || 'Payment processing failed');
-      }
-
-      const paymentData = await paymentResponse.json();
+      const paymentData = paymentResponse.data;
 
       if (!paymentData.success) {
         throw new Error(paymentData.message || 'Payment was declined');
