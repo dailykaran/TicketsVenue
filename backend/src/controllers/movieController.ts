@@ -1,9 +1,9 @@
 import { Request, Response } from 'express';
 import { Movie } from '../models/Movie';
 import fs from 'fs';
-import path from 'path';
+import { resolveDataFile } from '../utils/dataPaths';
 
-const dbPath = path.join(__dirname, '../data/movies.json');
+const dbPath = resolveDataFile(__dirname, 'movies.json');
 
 const readMovies = (): { movies: Movie[] } => {
   try {

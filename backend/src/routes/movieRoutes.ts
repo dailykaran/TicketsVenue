@@ -7,7 +7,7 @@ import {
   deleteMovie,
   updateMovieSeats
 } from '../controllers/movieController';
-import { authMiddleware } from '../middleware/auth';
+import { authMiddleware, requireAdmin } from '../middleware/auth';
 
 const router = Router();
 
@@ -18,13 +18,13 @@ router.get('/movies', authMiddleware, getAllMovies);
 router.get('/movies/:id', authMiddleware, getMovie);
 
 // 🔒 Protected - Create a new movie
-router.post('/movies', authMiddleware, createMovie);
+router.post('/movies', authMiddleware, requireAdmin, createMovie);
 
 // 🔒 Protected - Update a movie
-router.put('/movies/:id', authMiddleware, updateMovie);
+router.put('/movies/:id', authMiddleware, requireAdmin, updateMovie);
 
 // 🔒 Protected - Delete a movie
-router.delete('/movies/:id', authMiddleware, deleteMovie);
+router.delete('/movies/:id', authMiddleware, requireAdmin, deleteMovie);
 
 // 🔒 Protected - Update movie seats
 router.patch('/movies/:id/seats', authMiddleware, updateMovieSeats);

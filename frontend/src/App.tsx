@@ -13,6 +13,7 @@ import AuthPage from './components/AuthPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import { store, RootState, AppDispatch } from './store/store';
 import { verifyToken, logout } from './store/authSlice';
+import { User } from './types/auth';
 
 const theme = createTheme({
   palette: {
@@ -28,7 +29,7 @@ const theme = createTheme({
 
 interface AppContentProps {
   onLogout: () => void;
-  user: any;
+  user: User | null;
   isAuthenticated: boolean;
   anchorEl: null | HTMLElement;
   onMenuOpen: (event: React.MouseEvent<HTMLElement>) => void;
@@ -76,6 +77,7 @@ function AppContent({ onLogout, user, isAuthenticated, anchorEl, onMenuOpen, onM
                   onClose={onMenuClose}
                 >
                   <MenuItem disabled>{user?.email}</MenuItem>
+                  <MenuItem disabled>Role: {user?.role ?? 'user'}</MenuItem>
                   <MenuItem onClick={onLogout}>Logout</MenuItem>
                 </Menu>
               </Box>

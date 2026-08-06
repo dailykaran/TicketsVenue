@@ -23,6 +23,22 @@ TicketsVenue is a full-stack movie ticket booking application for browsing movie
 
 ## Getting Started
 
+### Start both apps together
+
+1. Open a terminal in the repository root
+2. Install the root helper dependency:
+   ```bash
+   npm install
+   ```
+3. Start both backend and frontend together:
+   ```bash
+   npm run dev
+   ```
+4. Or start both with the backend `start` script instead of `dev`:
+   ```bash
+   npm start
+   ```
+
 ### Backend
 
 1. Open a terminal in `backend`
@@ -52,6 +68,7 @@ TicketsVenue is a full-stack movie ticket booking application for browsing movie
    npm start
    ```
 4. Open the app at `http://localhost:3000`
+5. If login fails with a backend connection error, confirm the backend is running at `http://localhost:5000` before retrying.
 
 ### Production build
 
@@ -112,3 +129,4 @@ REACT_APP_API_URL=http://localhost:5000/api
 - The frontend stores the JWT token in `localStorage` and includes it in API requests.
 - The backend persists users and movies in local JSON files under `backend/data/`.
 - Start the backend first, then launch the frontend.
+- Default admin login: `admin@example.com` / `Admin@123`

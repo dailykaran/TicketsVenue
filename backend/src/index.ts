@@ -7,7 +7,9 @@ import movieRoutes from './routes/movieRoutes';
 import paymentRoutes from './routes/paymentRoutes';
 import authRoutes from './routes/authRoutes';
 import { generalLimiter } from './middleware/rateLimiter';
-import { FRONTEND_URL } from './config';
+import { ADMIN_EMAIL, ADMIN_NAME, ADMIN_PASSWORD, FRONTEND_URL } from './config';
+import { ensureAdminUser } from './utils/userStore';
+import { resolveDataFile } from './utils/dataPaths';
 
 const app = express();
 
@@ -72,8 +74,7 @@ app.get('/movie-viewer/:id', async (req, res) => {
     }
     
     const fs = require('fs');
-    const path = require('path');
-    const moviesPath = path.join(__dirname, 'data/movies.json');
+    const moviesPath = resolveDataFile(__dirname, 'movies.json');
     const moviesData = JSON.parse(fs.readFileSync(moviesPath, 'utf-8'));
     const movie = moviesData.movies.find((m: any) => m.id === movieId);
     
@@ -139,23 +140,36 @@ app.get('/movie-viewer/:id', async (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
-const server = app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+const startServer = async (): Promise<void> => {
+  await ensureAdminUser({
+    email: ADMIN_EMAIL,
+    password: ADMIN_PASSWORD,
+    name: ADMIN_NAME,
+  });
 
-server.on('error', (error: NodeJS.ErrnoException) => {
-  if (error.syscall !== 'listen') {
+  const server = app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
+
+  server.on('error', (error: NodeJS.ErrnoException) => {
+    if (error.syscall !== 'listen') {
+      throw error;
+    }
+
+    const bind = typeof PORT === 'string'
+      ? `Pipe ${PORT}`
+      : `Port ${PORT}`;
+
+    if (error.code === 'EADDRINUSE') {
+      console.error(`${bind} is already in use. Please stop the process using the port or set a different PORT in your environment.`);
+      process.exit(1);
+    }
+
     throw error;
-  }
+  });
+};
 
-  const bind = typeof PORT === 'string'
-    ? `Pipe ${PORT}`
-    : `Port ${PORT}`;
-
-  if (error.code === 'EADDRINUSE') {
-    console.error(`${bind} is already in use. Please stop the process using the port or set a different PORT in your environment.`);
-    process.exit(1);
-  }
-
-  throw error;
+startServer().catch((error) => {
+  console.error('❌ Failed to start server:', error);
+  process.exit(1);
 });

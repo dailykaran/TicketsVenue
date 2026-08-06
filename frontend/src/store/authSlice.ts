@@ -2,6 +2,37 @@ import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import apiClient from '../api/client';
 import { AuthState, LoginCredentials, RegisterCredentials, AuthResponse, User } from '../types/auth';
 
+const getStoredUser = (): User | null => {
+  const rawUser = localStorage.getItem('user');
+  if (!rawUser) {
+    return null;
+  }
+
+  try {
+    const parsedUser = JSON.parse(rawUser);
+    return {
+      ...parsedUser,
+      role: parsedUser?.role === 'admin' ? 'admin' : 'user',
+    } as User;
+  } catch (_error) {
+    localStorage.removeItem('user');
+    return null;
+  }
+};
+
+const getAuthErrorMessage = (error: any, fallbackMessage: string): string => {
+  const responseMessage = error?.response?.data?.message;
+  if (typeof responseMessage === 'string' && responseMessage.trim()) {
+    return responseMessage;
+  }
+
+  if (error?.code === 'ERR_NETWORK' || !error?.response) {
+    return 'Unable to reach the backend server. Make sure the backend is running on http://localhost:5000 and try again.';
+  }
+
+  return fallbackMessage;
+};
+
 // Async thunks
 export const loginUser = createAsyncThunk(
   'auth/loginUser',
@@ -13,7 +44,7 @@ export const loginUser = createAsyncThunk(
       localStorage.setItem('user', JSON.stringify(user));
       return { token, user };
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Login failed');
+      return rejectWithValue(getAuthErrorMessage(error, 'Login failed'));
     }
   }
 );
@@ -28,7 +59,7 @@ export const registerUser = createAsyncThunk(
       localStorage.setItem('user', JSON.stringify(user));
       return { token, user };
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Registration failed');
+      return rejectWithValue(getAuthErrorMessage(error, 'Registration failed'));
     }
   }
 );
@@ -48,13 +79,13 @@ export const verifyToken = createAsyncThunk(
     } catch (error: any) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      return rejectWithValue(error.response?.data?.message || 'Token verification failed');
+      return rejectWithValue(getAuthErrorMessage(error, 'Token verification failed'));
     }
   }
 );
 
 const initialState: AuthState = {
-  user: localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')!) : null,
+  user: getStoredUser(),
   token: localStorage.getItem('token') || null,
   isLoading: false,
   error: null,

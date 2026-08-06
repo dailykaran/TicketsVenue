@@ -1,9 +1,12 @@
 // User Model
+export type UserRole = 'user' | 'admin';
+
 export interface User {
   id: string;
   email: string;
   password: string; // hashed password
   name: string;
+  role: UserRole;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -23,6 +26,7 @@ export interface AuthResponse {
     id: string;
     email: string;
     name: string;
+    role: UserRole;
   };
 }
 
@@ -30,4 +34,5 @@ export interface TokenPayload {
   id: string;
   email: string;
   name: string;
+  role: UserRole;
 }

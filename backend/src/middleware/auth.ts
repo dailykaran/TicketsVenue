@@ -32,3 +32,17 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction):
     res.status(500).json({ message: 'Authentication error' });
   }
 };
+
+export const requireAdmin = (req: Request, res: Response, next: NextFunction): void => {
+  if (!req.user) {
+    res.status(401).json({ message: 'Not authenticated' });
+    return;
+  }
+
+  if (req.user.role !== 'admin') {
+    res.status(403).json({ message: 'Admin access required' });
+    return;
+  }
+
+  next();
+};

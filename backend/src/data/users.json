@@ -4,15 +4,98 @@
     "email": "demo@example.com",
     "password": "$2b$10$9ks.iBoGuwYqlIdHxQPnMuLjx0wZBC7r7b34NXqEG9bymtrfI0Qai",
     "name": "Demo User",
-    "createdAt": "2024-01-01T00:00:00Z",
-    "updatedAt": "2024-01-01T00:00:00Z"
+    "role": "user",
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-01-01T00:00:00.000Z"
   },
   {
     "id": "1780332886431",
     "email": "dinakaran83@gmail.com",
     "password": "$2b$10$oc/hOCAP16qYGLgkm4tvVeEIvIlaP/SC4EoelOGi992EvOitijuPu",
     "name": "dinakaran r",
+    "role": "user",
     "createdAt": "2026-06-01T16:54:46.431Z",
     "updatedAt": "2026-06-01T16:54:46.431Z"
+  },
+  {
+    "id": "1785260367380",
+    "email": "test+1785260367313@example.com",
+    "password": "$2b$10$xwYCX95hY7WV.PrTspmK9OnOaZMAD0d8Snay4VNWT0DhzGnK77X8S",
+    "name": "Playwright Test",
+    "role": "user",
+    "createdAt": "2026-07-28T17:39:27.380Z",
+    "updatedAt": "2026-07-28T17:39:27.380Z"
+  },
+  {
+    "id": "1786030244324",
+    "email": "admin@example.com",
+    "password": "$2b$10$IKjsKsAZrSqvkgF0NpxwAOBLCFrW/ElkJ4qnQAq6D7Ai31/pSc8Wa",
+    "name": "TicketsVenue Admin",
+    "role": "admin",
+    "createdAt": "2026-08-06T15:30:44.324Z",
+    "updatedAt": "2026-08-06T17:39:49.472Z"
+  },
+  {
+    "id": "1786037202122",
+    "email": "pw+1786037202049@example.com",
+    "password": "$2b$10$u6/5ktDdGizGHXc.a75XouohtOwOHCizYlYhUtVfVBcI2inVM0LJi",
+    "name": "Playwright User",
+    "role": "user",
+    "createdAt": "2026-08-06T17:26:42.122Z",
+    "updatedAt": "2026-08-06T17:26:42.122Z"
+  },
+  {
+    "id": "1786037209157",
+    "email": "pw+1786037209085@example.com",
+    "password": "$2b$10$PAlViZdZilL9N5xAxIZTD.nsGs37H9sGJXVQaXSVfVCG8Go9rmv5O",
+    "name": "Playwright User",
+    "role": "user",
+    "createdAt": "2026-08-06T17:26:49.157Z",
+    "updatedAt": "2026-08-06T17:26:49.157Z"
+  },
+  {
+    "id": "1786038063925",
+    "email": "dinakaran83+pw1786038063870@gmail.com",
+    "password": "$2b$10$Yp0D5odjt.pW7wSnnwLyu.0UcWpVuWpIRI0Cf2XFmVlPaLgnBsFfS",
+    "name": "Playwright Test User",
+    "role": "user",
+    "createdAt": "2026-08-06T17:41:03.925Z",
+    "updatedAt": "2026-08-06T17:41:03.925Z"
+  },
+  {
+    "id": "1786038115964",
+    "email": "dinakaran83+pw1786038115908@gmail.com",
+    "password": "$2b$10$3i873TSKMKf.MXtGgnA11.wfGu0vnPHqgsm4uhhDDvXFKKFvC3T6y",
+    "name": "Playwright Test User",
+    "role": "user",
+    "createdAt": "2026-08-06T17:41:55.964Z",
+    "updatedAt": "2026-08-06T17:41:55.964Z"
+  },
+  {
+    "id": "1786038912698",
+    "email": "dinakaran83+pw1786038912643@gmail.com",
+    "password": "$2b$10$Dk82EDw70mqMKSAQ/.zD9eXyHQBd.5xQmjAAcRmoI20aVRYBIRkr.",
+    "name": "Playwright Test User",
+    "role": "user",
+    "createdAt": "2026-08-06T17:55:12.698Z",
+    "updatedAt": "2026-08-06T17:55:12.698Z"
+  },
+  {
+    "id": "1786039005119",
+    "email": "dinakaran83+pw1786039005062@gmail.com",
+    "password": "$2b$10$bnF2VlhkyUWx.6aQwOikPu/expLI9ZtccTCpZEEF5/Lg8km7L8Koa",
+    "name": "Playwright Test User",
+    "role": "user",
+    "createdAt": "2026-08-06T17:56:45.119Z",
+    "updatedAt": "2026-08-06T17:56:45.119Z"
+  },
+  {
+    "id": "1786039744745",
+    "email": "dinakaran83+pw1786039744689@gmail.com",
+    "password": "$2b$10$Mqm.PeCekU.lVgHlUi37Fux8IYovUY1NHuZRdIjHIMSsDYUbD5oeW",
+    "name": "Playwright Test User",
+    "role": "user",
+    "createdAt": "2026-08-06T18:09:04.745Z",
+    "updatedAt": "2026-08-06T18:09:04.745Z"
   }
 ]

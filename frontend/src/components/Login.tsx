@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -17,6 +17,7 @@ import {
   IconButton,
 } from '@mui/material';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
+import apiClient from '../api/client';
 import { loginUser, clearError } from '../store/authSlice';
 import { AppDispatch, RootState } from '../store/store';
 import Logo from './Logo';
@@ -30,10 +31,29 @@ const Login: React.FC<LoginProps> = ({ onSwitchToRegister }) => {
   const [password, setPassword] = useState('password');
   const [showPassword, setShowPassword] = useState(false);
   const [validationErrors, setValidationErrors] = useState<{ [key: string]: string }>({});
+  const [isCheckingBackend, setIsCheckingBackend] = useState(true);
+  const [isBackendAvailable, setIsBackendAvailable] = useState(true);
 
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const { isLoading, error } = useSelector((state: RootState) => state.auth);
+
+  const checkBackendAvailability = async () => {
+    setIsCheckingBackend(true);
+
+    try {
+      await apiClient.get('/payments/health');
+      setIsBackendAvailable(true);
+    } catch (_error) {
+      setIsBackendAvailable(false);
+    } finally {
+      setIsCheckingBackend(false);
+    }
+  };
+
+  useEffect(() => {
+    checkBackendAvailability();
+  }, []);
 
   const validateForm = (): boolean => {
     const errors: { [key: string]: string } = {};
@@ -120,12 +140,38 @@ const Login: React.FC<LoginProps> = ({ onSwitchToRegister }) => {
                 Demo Credentials:
               </Typography>
               <Typography variant="caption" sx={{ display: 'block' }}>
-                Email: demo@example.com
+                User Email: demo@example.com
+              </Typography>
+              <Typography variant="caption" sx={{ display: 'block' }}>
+                User Password: password
+              </Typography>
+              <Typography variant="caption" sx={{ display: 'block', mt: 1 }}>
+                Admin Email: admin@example.com
               </Typography>
               <Typography variant="caption">
-                Password: password
+                Admin Password: Admin@123
               </Typography>
             </Alert>
+
+            {isCheckingBackend && (
+              <Alert severity="info" sx={{ mb: 2.5 }}>
+                Checking backend connection...
+              </Alert>
+            )}
+
+            {!isCheckingBackend && !isBackendAvailable && (
+              <Alert
+                severity="warning"
+                sx={{ mb: 2.5 }}
+                action={(
+                  <Button color="inherit" size="small" onClick={checkBackendAvailability}>
+                    Retry
+                  </Button>
+                )}
+              >
+                Backend is offline. Start the API at http://localhost:5000 before signing in.
+              </Alert>
+            )}
 
             {/* Error Alert */}
             {error && (
@@ -199,7 +245,7 @@ const Login: React.FC<LoginProps> = ({ onSwitchToRegister }) => {
                 size="large"
                 sx={{ mt: 3, mb: 2, py: 1.2, fontWeight: 600 }}
                 onClick={handleLogin}
-                disabled={isLoading}
+                disabled={isLoading || isCheckingBackend || !isBackendAvailable}
               >
                 {isLoading ? (
                   <>

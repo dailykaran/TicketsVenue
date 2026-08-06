@@ -1,35 +1,23 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
-import fs from 'fs';
-import path from 'path';
 import { User, UserLogin, UserRegister, AuthResponse } from '../models/User';
 import { generateToken } from '../utils/jwt';
+import { getUsers, saveUsers } from '../utils/userStore';
 
-const USERS_FILE = path.join(__dirname, '../data/users.json');
-
-const getUsers = (): User[] => {
-  try {
-    // 🔒 SECURITY: Check if file exists before reading
-    if (!fs.existsSync(USERS_FILE)) {
-      console.warn(`⚠️  Users file not found at ${USERS_FILE}, initializing empty users`);
-      return [];
-    }
-    const data = fs.readFileSync(USERS_FILE, 'utf-8');
-    return JSON.parse(data);
-  } catch (error) {
-    console.error('❌ Error reading users file:', error);
-    return [];
-  }
-};
-
-const saveUsers = (users: User[]): void => {
-  try {
-    fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
-  } catch (error) {
-    console.error('❌ Error writing users file:', error);
-    throw error;
-  }
-};
+const buildAuthResponse = (user: User): AuthResponse => ({
+  token: generateToken({
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+  }),
+  user: {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+  },
+});
 
 export const login = async (req: Request, res: Response): Promise<void> => {
   try {
@@ -41,8 +29,9 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
     const users = getUsers();
-    const user = users.find(u => u.email === email);
+    const user = users.find(u => u.email === normalizedEmail);
 
     if (!user) {
       res.status(401).json({ message: 'Invalid email or password' });
@@ -56,23 +45,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    // Generate token
-    const token = generateToken({
-      id: user.id,
-      email: user.email,
-      name: user.name,
-    });
-
-    const response: AuthResponse = {
-      token,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-      },
-    };
-
-    res.status(200).json(response);
+    res.status(200).json(buildAuthResponse(user));
   } catch (error) {
     console.error('❌ Login error:', error);
     res.status(500).json({ message: 'Server error during login. Please contact support.' });
@@ -102,10 +75,11 @@ export const register = async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
     const users = getUsers();
 
     // Check if user already exists
-    if (users.some(u => u.email === email)) {
+    if (users.some(u => u.email === normalizedEmail)) {
       res.status(409).json({ message: 'User already exists' });
       return;
     }
@@ -116,9 +90,10 @@ export const register = async (req: Request, res: Response): Promise<void> => {
     // Create new user
     const newUser: User = {
       id: Date.now().toString(),
-      email,
+      email: normalizedEmail,
       password: hashedPassword,
-      name,
+      name: name.trim(),
+      role: 'user',
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -126,23 +101,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
     users.push(newUser);
     saveUsers(users);
 
-    // Generate token
-    const token = generateToken({
-      id: newUser.id,
-      email: newUser.email,
-      name: newUser.name,
-    });
-
-    const response: AuthResponse = {
-      token,
-      user: {
-        id: newUser.id,
-        email: newUser.email,
-        name: newUser.name,
-      },
-    };
-
-    res.status(201).json(response);
+    res.status(201).json(buildAuthResponse(newUser));
   } catch (error) {
     console.error('❌ Register error:', error);
     res.status(500).json({ message: 'Server error during registration. Please try again later.' });
