@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Link as RouterLink } from 'react-router-dom';
 import { Provider, useDispatch, useSelector } from 'react-redux';
 import { ThemeProvider, CssBaseline, AppBar, Toolbar, Typography, Container, Box, Button, Menu, MenuItem } from '@mui/material';
 import { AccountCircle } from '@mui/icons-material';
@@ -8,6 +8,7 @@ import MovieListWithIframe from './components/MovieListWithIframe';
 import MovieDetails from './components/MovieDetails';
 import UserDetailsPage from './components/UserDetailsPage';
 import PaymentPage from './components/PaymentPage';
+import AdminPage from './components/AdminPage';
 import Logo from './components/Logo';
 import AuthPage from './components/AuthPage';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -41,13 +42,34 @@ function AppContent({ onLogout, user, isAuthenticated, anchorEl, onMenuOpen, onM
     <Router>
       <AppBar position="static">
         <Toolbar>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexGrow: 1 }}>
+          <Box
+            component={RouterLink}
+            to="/"
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.5,
+              flexGrow: 1,
+              textDecoration: 'none',
+              color: 'inherit',
+            }}
+          >
             <Logo size="xlarge" />
             <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', fontSize: '1.8rem', letterSpacing: '0.5px', color: 'white' }}>
               TicketsVenue
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            {isAuthenticated && user?.role === 'admin' && (
+              <Button
+                color="inherit"
+                component={RouterLink}
+                to="/admin"
+                sx={{ textTransform: 'none' }}
+              >
+                Admin Panel
+              </Button>
+            )}
             <Button
               color="inherit"
               component="a"
@@ -85,13 +107,14 @@ function AppContent({ onLogout, user, isAuthenticated, anchorEl, onMenuOpen, onM
           </Box>
         </Toolbar>
       </AppBar>
-      <Container>
+      <Container sx={{ py: 4 }}>
         <Routes>
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/" element={<ProtectedRoute><MovieListWithIframe /></ProtectedRoute>} />
           <Route path="/movie/:id" element={<ProtectedRoute><MovieDetails /></ProtectedRoute>} />
           <Route path="/user-details" element={<ProtectedRoute><UserDetailsPage /></ProtectedRoute>} />
           <Route path="/payment" element={<ProtectedRoute><PaymentPage /></ProtectedRoute>} />
+          <Route path="/admin" element={<ProtectedRoute requireAdmin><AdminPage /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Container>

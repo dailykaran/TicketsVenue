@@ -7,6 +7,11 @@ export interface User {
   role: UserRole;
 }
 
+export interface ManagedUser extends User {
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AuthState {
   user: User | null;
   token: string | null;

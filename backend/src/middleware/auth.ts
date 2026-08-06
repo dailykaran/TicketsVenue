@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { verifyToken, extractToken } from '../utils/jwt';
 import { TokenPayload } from '../models/User';
+import { getUsers } from '../utils/userStore';
 
 declare global {
   namespace Express {
@@ -20,13 +21,24 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction):
       return;
     }
 
-    const user = verifyToken(token);
-    if (!user) {
+    const tokenUser = verifyToken(token);
+    if (!tokenUser) {
       res.status(401).json({ message: 'Invalid or expired token' });
       return;
     }
 
-    req.user = user;
+    const persistedUser = getUsers().find((user) => user.id === tokenUser.id);
+    if (!persistedUser) {
+      res.status(401).json({ message: 'User account no longer exists' });
+      return;
+    }
+
+    req.user = {
+      id: persistedUser.id,
+      email: persistedUser.email,
+      name: persistedUser.name,
+      role: persistedUser.role,
+    };
     next();
   } catch (error) {
     res.status(500).json({ message: 'Authentication error' });

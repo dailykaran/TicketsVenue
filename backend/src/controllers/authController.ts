@@ -1,8 +1,17 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
-import { User, UserLogin, UserRegister, AuthResponse } from '../models/User';
+import { User, UserLogin, UserRegister, AuthResponse, UserRole } from '../models/User';
 import { generateToken } from '../utils/jwt';
 import { getUsers, saveUsers } from '../utils/userStore';
+
+const sanitizeUser = (user: User) => ({
+  id: user.id,
+  email: user.email,
+  name: user.name,
+  role: user.role,
+  createdAt: user.createdAt,
+  updatedAt: user.updatedAt,
+});
 
 const buildAuthResponse = (user: User): AuthResponse => ({
   token: generateToken({
@@ -121,5 +130,96 @@ export const verify = (req: Request, res: Response): void => {
     });
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
+  }
+};
+
+export const listUsers = (req: Request, res: Response): void => {
+  try {
+    const users = getUsers().map(sanitizeUser);
+    res.status(200).json(users);
+  } catch (error) {
+    console.error('❌ List users error:', error);
+    res.status(500).json({ message: 'Server error while fetching users.' });
+  }
+};
+
+export const updateUserRole = (req: Request, res: Response): void => {
+  try {
+    const { userId } = req.params;
+    const { role } = req.body as { role?: UserRole };
+
+    if (role !== 'admin' && role !== 'user') {
+      res.status(400).json({ message: 'Role must be either admin or user' });
+      return;
+    }
+
+    if (!req.user) {
+      res.status(401).json({ message: 'Not authenticated' });
+      return;
+    }
+
+    const users = getUsers();
+    const userIndex = users.findIndex((user) => user.id === userId);
+
+    if (userIndex === -1) {
+      res.status(404).json({ message: 'User not found' });
+      return;
+    }
+
+    if (users[userIndex].id === req.user.id && role !== 'admin') {
+      res.status(400).json({ message: 'You cannot remove your own admin access' });
+      return;
+    }
+
+    users[userIndex] = {
+      ...users[userIndex],
+      role,
+      updatedAt: new Date(),
+    };
+
+    saveUsers(users);
+
+    res.status(200).json({
+      message: 'User role updated successfully',
+      user: sanitizeUser(users[userIndex]),
+    });
+  } catch (error) {
+    console.error('❌ Update user role error:', error);
+    res.status(500).json({ message: 'Server error while updating user role.' });
+  }
+};
+
+export const deleteUser = (req: Request, res: Response): void => {
+  try {
+    const { userId } = req.params;
+
+    if (!req.user) {
+      res.status(401).json({ message: 'Not authenticated' });
+      return;
+    }
+
+    const users = getUsers();
+    const userIndex = users.findIndex((user) => user.id === userId);
+
+    if (userIndex === -1) {
+      res.status(404).json({ message: 'User not found' });
+      return;
+    }
+
+    if (users[userIndex].id === req.user.id) {
+      res.status(400).json({ message: 'You cannot remove your own login access' });
+      return;
+    }
+
+    const [deletedUser] = users.splice(userIndex, 1);
+    saveUsers(users);
+
+    res.status(200).json({
+      message: 'User login access removed successfully',
+      user: sanitizeUser(deletedUser),
+    });
+  } catch (error) {
+    console.error('❌ Delete user error:', error);
+    res.status(500).json({ message: 'Server error while removing user access.' });
   }
 };

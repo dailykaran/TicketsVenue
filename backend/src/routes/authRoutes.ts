@@ -1,6 +1,6 @@
 import express, { Router } from 'express';
-import { login, register, verify } from '../controllers/authController';
-import { authMiddleware } from '../middleware/auth';
+import { login, register, verify, listUsers, updateUserRole, deleteUser } from '../controllers/authController';
+import { authMiddleware, requireAdmin } from '../middleware/auth';
 import { authLimiter } from '../middleware/rateLimiter';
 
 const router: Router = express.Router();
@@ -30,5 +30,24 @@ router.post('/register', authLimiter, register);
  * Response: { user: { id, email, name }, message: string }
  */
 router.get('/verify', authMiddleware, verify);
+
+/**
+ * GET /api/auth/users
+ * List users for admin access management
+ */
+router.get('/users', authMiddleware, requireAdmin, listUsers);
+
+/**
+ * PATCH /api/auth/users/:userId/role
+ * Update a user's role
+ * Request body: { role: 'user' | 'admin' }
+ */
+router.patch('/users/:userId/role', authMiddleware, requireAdmin, updateUserRole);
+
+/**
+ * DELETE /api/auth/users/:userId
+ * Remove a user's login access
+ */
+router.delete('/users/:userId', authMiddleware, requireAdmin, deleteUser);
 
 export default router;
